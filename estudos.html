@@ -200,6 +200,11 @@
             margin-bottom: 15px;
         }
 
+        .section-header[hidden],
+        .continue-card[hidden] {
+            display: none;
+        }
+
         .see-all {
             color: #1268d8;
             font-size: 14px;
@@ -1034,7 +1039,7 @@
 
                     <!-- CONTINUE -->
 
-                    <div class="section-header">
+                    <div id="continueSectionHeader" class="section-header" hidden>
 
                         <h2 class="section-title">
                             Continue de onde parou
@@ -1047,39 +1052,34 @@
                     </div>
 
 
-                    <div class="continue-card">
+                    <div id="continueCard" class="continue-card" hidden>
 
-                        <img src="img/icon_pt.jpeg" class="continue-icon" alt="">
+                        <img id="continueLessonIcon" src="img/icon_pt.jpeg" class="continue-icon" alt="">
 
                         <div class="continue-info">
 
                             <div class="continue-title">
 
-                                <h3>
-                                    Interpretação de texto
-                                </h3>
+                                <h3 id="continueLessonTitle"></h3>
 
-                                <span class="status">
-                                    Em andamento
-                                </span>
+                                <span id="continueLessonStatus" class="status"></span>
 
                             </div>
 
                             <div class="progress-area">
 
-                                <div class="progress">
-                                    <div class="progress-bar" style="width: 60%"></div>
+                                <div class="progress" role="progressbar" aria-label="Progresso em Interpretação de texto"
+                                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                    <div id="continueProgressBar" class="progress-bar" style="width: 0%"></div>
                                 </div>
 
-                                <span class="progress-text">
-                                    60% concluído
-                                </span>
+                                <span id="continueProgressText" class="progress-text"></span>
 
                             </div>
 
                         </div>
 
-                        <button class="continue-button" onclick="openTopic('Interpretação de texto')">
+                        <button id="continueLessonButton" class="continue-button" type="button" onclick="resumeLastLesson()">
                             Continuar
                         </button>
 
@@ -2263,7 +2263,6 @@
         const lessonContent =
             document.getElementById("lessonContent");
 
-
         let currentSubject = null;
 
         /* ==========================================
@@ -2275,6 +2274,7 @@
         const FOCUS_STORAGE_KEY = "smartpath-focus-by-subject";
         const LAST_FOCUS_SUBJECT_KEY = "smartpath-last-focus-subject";
         const STUDY_SESSIONS_KEY = "smartpath-study-sessions";
+        const LAST_LESSON_STORAGE_KEY = "smartpath-last-lesson";
         let focusedSubjectKey = null;
         let focusStartedAt = null;
 
@@ -2344,6 +2344,90 @@
             return Object.keys(subjects).find(subjectKey =>
                 subjects[subjectKey].topics.some(topic => topic.title === topicTitle)
             );
+        }
+
+        function getLastLesson() {
+            try {
+                const lesson = JSON.parse(localStorage.getItem(LAST_LESSON_STORAGE_KEY) || "null");
+                return lesson?.title && subjects[lesson.subjectKey] ? lesson : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveLastLesson({ title, description, subjectKey, progress }) {
+            const lesson = {
+                title,
+                description,
+                subjectKey,
+                progress: Math.max(0, Math.min(100, Number(progress) || 0)),
+                updatedAt: Date.now()
+            };
+
+            localStorage.setItem(LAST_LESSON_STORAGE_KEY, JSON.stringify(lesson));
+            renderContinueLesson(lesson);
+        }
+
+        function renderContinueLesson(lesson = getLastLesson()) {
+            const header = document.getElementById("continueSectionHeader");
+            const card = document.getElementById("continueCard");
+
+            if (!lesson) {
+                header.hidden = true;
+                card.hidden = true;
+                return;
+            }
+
+            const subject = subjects[lesson.subjectKey];
+            const progress = Math.max(0, Math.min(100, Number(lesson.progress) || 0));
+            const isComplete = progress === 100;
+            const progressBar = document.getElementById("continueProgressBar");
+
+            document.getElementById("continueLessonIcon").src = subject.icon;
+            document.getElementById("continueLessonIcon").alt = `Ícone de ${subject.title}`;
+            document.getElementById("continueLessonTitle").textContent = lesson.title;
+            document.getElementById("continueLessonStatus").textContent = isComplete ? "Concluído" : "Em andamento";
+            document.getElementById("continueProgressText").textContent = `${progress}% concluído`;
+            document.getElementById("continueLessonButton").textContent = isComplete ? "Revisar" : "Continuar";
+            progressBar.style.width = `${progress}%`;
+            progressBar.parentElement.setAttribute("aria-label", `Progresso em ${lesson.title}`);
+            progressBar.parentElement.setAttribute("aria-valuenow", progress);
+
+            header.hidden = false;
+            card.hidden = false;
+        }
+
+        function resumeLastLesson() {
+            const lesson = getLastLesson();
+            if (!lesson) return;
+
+            currentSubject = lesson.subjectKey;
+            openTopic(lesson.title, lesson.description);
+
+            requestAnimationFrame(() => {
+                const questions = lessonContent.querySelectorAll(".question-card");
+                if (!questions.length) return;
+
+                const nextQuestionIndex = Math.min(Math.floor((lesson.progress / 100) * questions.length), questions.length - 1);
+                const nextQuestion = questions[nextQuestionIndex];
+                nextQuestion.scrollIntoView({ behavior: "smooth", block: "center" });
+                nextQuestion.querySelector("input")?.focus({ preventScroll: true });
+            });
+        }
+
+        function updateLessonProgress(title, description, subjectKey) {
+            const cards = lessonContent.querySelectorAll(".question-card");
+            const answered = [...cards].filter(card => card.querySelector("input:checked")).length;
+            const progress = cards.length ? Math.round((answered / cards.length) * 100) : 0;
+
+            saveLastLesson({ title, description, subjectKey, progress });
+        }
+
+        function registerOpenedLesson(title, description, subjectKey) {
+            const previousLesson = getLastLesson();
+            const previousProgress = previousLesson?.title === title ? previousLesson.progress : 0;
+
+            saveLastLesson({ title, description, subjectKey, progress: previousProgress });
         }
 
         document.addEventListener("visibilitychange", () => {
@@ -2434,7 +2518,7 @@
 
         function openTopic(title, description = "") {
 
-            const detectedSubject = currentSubject || findSubjectForTopic(title);
+            const detectedSubject = findSubjectForTopic(title) || currentSubject;
             if (detectedSubject) {
                 currentSubject = detectedSubject;
                 startFocusSession(detectedSubject);
@@ -2458,6 +2542,7 @@
                 "Continue sua jornada de aprendizagem.";
 
             renderLesson(title, description);
+            registerOpenedLesson(title, description, detectedSubject);
 
             window.scrollTo({
                 top: 0,
@@ -2507,6 +2592,10 @@
                     </div>
                     <button class="lesson-button primary questions-action" type="button" onclick="checkAnswers()">Conferir respostas</button>
                 </section>`;
+
+            lessonContent.querySelectorAll("input[type=radio]").forEach(input => {
+                input.addEventListener("change", () => updateLessonProgress(title, description, currentSubject));
+            });
         }
 
         function checkAnswers() {
@@ -2524,6 +2613,8 @@
             });
 
             const answered = [...cards].filter(card => card.querySelector('input:checked')).length;
+            updateLessonProgress(topicTitle.textContent, topicDescription.textContent, currentSubject);
+
             if (answered === cards.length && cards.length) {
                 const completed = JSON.parse(localStorage.getItem('smartpath-trail-completed') || '[]');
                 if (!completed.includes(0)) {
@@ -2584,6 +2675,8 @@
 
         }
         document.addEventListener("DOMContentLoaded", () => {
+            renderContinueLesson();
+
             const subjectFromTrail = new URLSearchParams(window.location.search).get("materia");
             if (subjectFromTrail && subjects[subjectFromTrail]) {
                 openSubject(subjectFromTrail);
