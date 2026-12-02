@@ -572,4 +572,86 @@
         grid-row: 1;
     }
 
+    /* Área de exclusão: evita textos e ações comprimidos no celular. */
+    .account-danger-zone {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 18px;
+        padding: 22px 20px;
+    }
+
+    .account-danger-zone > div {
+        min-width: 0;
+    }
+
+    .account-danger-zone h2 {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+    }
+
+    .account-danger-zone p:last-child {
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .account-danger-zone .danger-button {
+        width: 100%;
+        text-align: center;
+        white-space: normal;
+    }
+
+    #deleteAccountDialog {
+        width: calc(100vw - 24px);
+        max-width: 480px;
+        max-height: calc(100dvh - 24px);
+    }
+
+    #deleteAccountDialog form {
+        max-height: calc(100dvh - 24px);
+        padding: 21px 18px;
+        overflow-y: auto;
+    }
+
+    #deleteAccountDialog .dialog-header {
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    #deleteAccountDialog .dialog-header h2 {
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+    #deleteAccountDialog .delete-warning {
+        padding: 11px 12px;
+        border-radius: 10px;
+        background: #fff1f1;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    #deleteAccountDialog .delete-confirmation {
+        gap: 10px;
+        line-height: 1.45;
+    }
+
+    #deleteAccountDialog .delete-confirmation span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    #deleteAccountDialog .dialog-actions {
+        flex-direction: column-reverse;
+        gap: 9px;
+        margin-top: 20px;
+    }
+
+    #deleteAccountDialog .dialog-actions button {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        white-space: normal;
+    }
+
 }

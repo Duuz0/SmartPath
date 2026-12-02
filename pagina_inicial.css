@@ -2113,3 +2113,198 @@ button {
 .ia-response-text > :last-child {
     margin-bottom: 0;
 }
+
+/* =========================================================
+   NAVEGAÇÃO MOBILE — BASEADA EM BARRA INFERIOR
+   ========================================================= */
+
+@media (max-width: 780px) {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    .smart-shell,
+    .app {
+        display: block;
+        min-height: 100dvh;
+    }
+
+    .smart-sidebar {
+        position: fixed !important;
+        z-index: 100000;
+        right: 0;
+        bottom: 0;
+        left: 0;
+
+        width: 100% !important;
+        min-height: 0 !important;
+        height: auto;
+        margin: 0 !important;
+        padding: 7px 7px calc(7px + env(safe-area-inset-bottom)) !important;
+
+        border-radius: 19px 19px 0 0 !important;
+        box-shadow: 0 -8px 25px rgba(22, 52, 91, .13) !important;
+    }
+
+    .smart-sidebar .brand-block {
+        display: none !important;
+    }
+
+    /* Atalho da IA ao lado do botão de acessibilidade (VLibras). */
+    .smart-sidebar .smartpath-ia-card {
+        position: fixed !important;
+        z-index: 2;
+        right: 14px;
+        bottom: calc(86px + env(safe-area-inset-bottom));
+
+        display: grid !important;
+        place-items: center;
+        width: 54px !important;
+        min-width: 54px;
+        min-height: 54px;
+        height: 54px;
+        margin: 0 !important;
+        padding: 0 !important;
+
+        border: 1px solid #d9e8fa;
+        border-radius: 50% !important;
+        background: #ffffff;
+        box-shadow: 0 8px 22px rgba(22, 79, 143, .22);
+    }
+
+    .smart-sidebar .smartpath-ia-card .ia-card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        box-shadow: none;
+    }
+
+    .smart-sidebar .smartpath-ia-card .ia-robot {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+    }
+
+    .smart-sidebar .smartpath-ia-card .ia-card-text,
+    .smart-sidebar .smartpath-ia-card .ia-card-arrow {
+        display: none;
+    }
+
+    [vw-access-button] {
+        position: fixed !important;
+        z-index: 100001 !important;
+        right: 78px !important;
+        bottom: calc(91px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .smart-ia-box {
+        z-index: 100003 !important;
+        width: min(390px, calc(100vw - 24px)) !important;
+        height: min(560px, calc(100dvh - 112px)) !important;
+        right: 12px !important;
+        bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .smart-sidebar .side-nav {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-around;
+        width: 100%;
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0;
+        overflow: hidden !important;
+    }
+
+    .smart-sidebar .nav-item {
+        display: flex;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 52px;
+        padding: 5px 1px !important;
+        gap: 0 !important;
+
+        border-radius: 12px;
+    }
+
+    .smart-sidebar .nav-item > span:not(:first-child) {
+        display: none !important;
+    }
+
+    .smart-sidebar .nav-item > span:first-child {
+        display: grid;
+        place-items: center;
+        width: 100%;
+    }
+
+    .smart-sidebar .nav-item .icones_pagina_inicial {
+        height: 22px !important;
+        max-width: 24px;
+    }
+
+    .smart-sidebar .nav-item.is-active {
+        box-shadow: none;
+        background: #e5f1ff;
+    }
+
+    .smart-content,
+    .trails-page,
+    .app > .main {
+        width: 100% !important;
+        margin-left: 0 !important;
+        padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .smart-content,
+    .app > .main,
+    .panel,
+    .card-surface,
+    .content-section,
+    .lesson-box {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .topbar > *,
+    .header > *,
+    .card-heading > *,
+    .section-title-row > *,
+    .panel-heading > *,
+    .focus-session-header > * {
+        min-width: 0;
+    }
+
+    .smart-content img,
+    .app > .main img {
+        max-width: 100%;
+    }
+
+    .smart-content button,
+    .smart-content input,
+    .smart-content select,
+    .smart-content textarea,
+    .app > .main button,
+    .app > .main input,
+    .app > .main select,
+    .app > .main textarea {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .smart-sidebar .nav-item {
+        min-height: 48px;
+    }
+
+    .smart-sidebar .nav-item .icones_pagina_inicial {
+        height: 20px !important;
+    }
+}

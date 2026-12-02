@@ -682,6 +682,99 @@
                 height: 45px;
             }
         }
+
+        /* Navegação inferior e leitura confortável em celulares. */
+        @media (max-width: 780px) {
+            .app {
+                display: block;
+                min-height: 100dvh;
+            }
+
+            .main {
+                width: 100% !important;
+                margin-left: 0 !important;
+                padding: 24px 14px calc(104px + env(safe-area-inset-bottom)) !important;
+            }
+
+            .header {
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+
+            .header-left h1 {
+                font-size: 29px;
+            }
+
+            .header-left p {
+                font-size: 15px;
+                line-height: 1.45;
+            }
+
+            .content {
+                min-height: 0;
+                padding: 18px 14px;
+                border-radius: 16px;
+            }
+
+            .subjects,
+            .topics-grid,
+            .recommendations {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-card {
+                min-height: 150px;
+                padding: 17px;
+            }
+
+            .subject-icon {
+                width: 60px;
+                height: 60px;
+                margin-bottom: 12px;
+            }
+
+            .section-title {
+                font-size: 19px;
+            }
+
+            .continue-card {
+                gap: 17px;
+                padding: 18px;
+            }
+
+            .continue-button {
+                width: 100%;
+            }
+
+            .detail-header {
+                align-items: flex-start;
+                gap: 13px;
+                margin-bottom: 24px;
+            }
+
+            .detail-icon {
+                width: 62px;
+                height: 62px;
+            }
+
+            .detail-header h2 {
+                font-size: 25px;
+            }
+
+            .lesson-box,
+            .content-section {
+                padding: 18px 15px;
+            }
+
+            .lesson-actions {
+                flex-wrap: wrap;
+            }
+
+            .lesson-button {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
