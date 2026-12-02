@@ -3,7 +3,7 @@
     profile: 'smartpath-profile',
     sessions: 'smartpath-study-sessions',
     performance: 'smartpath-performance',
-    activeSession: 'smartpath-active-session'
+    focus: 'smartpath-focus-by-subject'
   };
   const subjects = ['Matemática', 'Linguagens', 'Ciências da Natureza', 'Ciências Humanas', 'Redação'];
   const $ = (selector) => document.querySelector(selector);
@@ -22,10 +22,6 @@
     const hours = Math.floor(value / 3600);
     const minutes = Math.floor((value % 3600) / 60);
     return `${hours}h ${String(minutes).padStart(2, '0')}min`;
-  }
-  function formatClock(seconds) {
-    const value = Math.max(0, Math.floor(seconds));
-    return [Math.floor(value / 3600), Math.floor(value / 60) % 60, value % 60].map(part => String(part).padStart(2, '0')).join(':');
   }
   function startOfWeek() {
     const date = new Date();
@@ -52,24 +48,21 @@
     const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(name => name[0]).join('').toUpperCase() || 'SP';
     $('#profileInitials').textContent = initials;
     $('#profile-name').textContent = profile.name;
-    $('#profileGoalText').textContent = `Sua meta é estudar ${profile.goal} horas por semana. Cada sessão conta para sua evolução.`;
+    $('#profileGoalText').textContent = `Sua meta é estudar ${profile.goal} horas por semana. Cada estudo registrado conta para sua evolução.`;
     $('#weeklyGoal').textContent = profile.goal;
   }
   function renderDashboard() {
     const sessions = getSessions();
-    const currentStart = Date.now();
-    const active = safeParse(localStorage.getItem(KEYS.activeSession), null);
-    const activeSeconds = active?.startedAt ? Math.max(0, Math.floor((currentStart - active.startedAt) / 1000)) : 0;
-    const total = sessions.reduce((sum, session) => sum + (Number(session.seconds) || 0), 0) + activeSeconds;
+    const total = sessions.reduce((sum, session) => sum + (Number(session.seconds) || 0), 0);
     const weekStart = startOfWeek();
-    const week = sessions.filter(session => Number(session.endedAt) >= weekStart).reduce((sum, session) => sum + (Number(session.seconds) || 0), 0) + activeSeconds;
+    const week = sessions.filter(session => Number(session.endedAt) >= weekStart).reduce((sum, session) => sum + (Number(session.seconds) || 0), 0);
     const profile = getProfile();
     const goalSeconds = profile.goal * 3600;
     const progress = Math.min(100, Math.round((week / goalSeconds) * 100));
     const left = Math.max(0, goalSeconds - week);
     $('#totalStudyTime').textContent = formatTime(total);
     $('#weeklyStudyTime').textContent = formatTime(week);
-    $('#weeklyMessage').textContent = week ? 'tempo registrado nesta semana' : 'Comece uma sessão hoje';
+    $('#weeklyMessage').textContent = week ? 'tempo registrado nesta semana' : 'Comece a estudar hoje';
     $('#goalPercent').textContent = `${progress}%`;
     $('#goalProgress').style.width = `${progress}%`;
     $('.goal-progress').setAttribute('aria-valuenow', progress);
@@ -82,39 +75,6 @@
     const list = $('#subjectList');
     list.innerHTML = results.map(item => `<div class="subject-row"><span class="subject-name">${item.subject}</span><div class="subject-bar" aria-label="${item.subject}: ${item.percent}%"><span style="width:${item.percent}%"></span></div><span class="subject-score">${item.percent}%</span></div>`).join('');
     $('#performanceEmpty').hidden = results.length > 0;
-  }
-  let timerId = null;
-  function activeSession() { return safeParse(localStorage.getItem(KEYS.activeSession), null); }
-  function updateTimer() {
-    const active = activeSession();
-    const seconds = active?.startedAt ? (Date.now() - active.startedAt) / 1000 : 0;
-    $('#timerDisplay').textContent = formatClock(seconds);
-    $('#timerButton').textContent = active ? 'Pausar e salvar' : 'Iniciar sessão';
-    $('#timerStatus').textContent = active ? `Estudando ${active.subject}` : 'Pronto para começar';
-    $('#timerStatus').classList.toggle('is-running', Boolean(active));
-    $('#studySubject').value = active?.subject || $('#studySubject').value;
-    $('#studySubject').disabled = Boolean(active);
-    renderDashboard();
-  }
-  function toggleTimer() {
-    const active = activeSession();
-    if (active) {
-      saveActiveSession();
-      clearInterval(timerId); timerId = null;
-    } else {
-      localStorage.setItem(KEYS.activeSession, JSON.stringify({ subject: $('#studySubject').value, startedAt: Date.now() }));
-      timerId = window.setInterval(updateTimer, 1000);
-    }
-    updateTimer();
-  }
-  function saveActiveSession() {
-    const active = activeSession();
-    if (!active?.startedAt) return;
-    const seconds = Math.max(1, Math.floor((Date.now() - active.startedAt) / 1000));
-    const sessions = getSessions();
-    sessions.push({ subject: active.subject, seconds, endedAt: Date.now() });
-    localStorage.setItem(KEYS.sessions, JSON.stringify(sessions));
-    localStorage.removeItem(KEYS.activeSession);
   }
   function openProfileDialog() {
     const profile = getProfile();
@@ -150,7 +110,7 @@
   }
   function clearUserData() {
     Object.values(KEYS).forEach(key => localStorage.removeItem(key));
-    ['nomeUsuario', 'emailUsuario', 'smartpath-trail-completed', 'smartpath-active-trail', 'smartpath-ia-historico', 'smartpath-ia-aberta'].forEach(key => localStorage.removeItem(key));
+    ['nomeUsuario', 'emailUsuario', 'smartpath-trail-completed', 'smartpath-active-trail', 'smartpath-active-session', 'smartpath-ia-historico', 'smartpath-ia-aberta'].forEach(key => localStorage.removeItem(key));
   }
   function openDeleteAccountDialog() {
     const profile = getProfile();
@@ -195,13 +155,10 @@
     document.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', openProfileDialog));
     document.querySelectorAll('[data-open-performance]').forEach(button => button.addEventListener('click', () => $('#performanceDialog').showModal()));
     document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => $(`#${button.dataset.closeDialog}`).close()));
-    $('#timerButton').addEventListener('click', toggleTimer);
     $('#profileForm').addEventListener('submit', saveProfile);
     $('#performanceForm').addEventListener('submit', savePerformance);
     $('#openDeleteAccount').addEventListener('click', openDeleteAccountDialog);
     $('#deleteAccountForm').addEventListener('submit', deleteAccount);
-    window.addEventListener('pagehide', saveActiveSession);
-    renderProfile(); renderDashboard(); updateTimer();
-    if (activeSession()) timerId = window.setInterval(updateTimer, 1000);
+    renderProfile(); renderDashboard();
   });
 })();

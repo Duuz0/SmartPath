@@ -148,12 +148,11 @@
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1.45fr 1fr;
+    grid-template-columns: 1fr;
     gap: 18px;
     margin-top: 18px;
 }
 
-.timer-card,
 .goal-card {
     min-height: 244px;
     padding: 26px 28px;
@@ -167,33 +166,6 @@
     gap: 20px;
 }
 
-.timer-status {
-    padding: 6px 9px;
-    border-radius: 99px;
-    color: #52617a;
-    background: #f0f4f8;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.timer-status.is-running {
-    background: #e1f6e9;
-    color: #167846;
-}
-
-.timer-display {
-    margin: 17px 0;
-    color: #10254d;
-    font: 800 clamp(34px, 4vw, 48px) 'Manrope', sans-serif;
-    letter-spacing: 1px;
-}
-
-.timer-controls {
-    display: flex;
-    gap: 11px;
-}
-
-.timer-controls select,
 .profile-dialog input,
 .profile-dialog select {
     min-width: 0;
@@ -207,27 +179,10 @@
     outline: none;
 }
 
-.timer-controls select {
-    flex: 1;
-}
-
-.timer-controls select:focus,
 .profile-dialog input:focus,
 .profile-dialog select:focus {
     border-color: #2877d6;
     box-shadow: 0 0 0 3px rgba(40, 119, 214, .12);
-}
-
-.timer-button {
-    padding: 12px 18px;
-    font-size: 14px;
-    box-shadow: none;
-}
-
-.timer-helper {
-    margin: 14px 0 0;
-    color: #778398;
-    font-size: 12px;
 }
 
 .goal-card {
@@ -589,7 +544,6 @@
         min-height: 140px;
     }
 
-    .timer-card,
     .goal-card,
     .performance-section {
         padding: 22px;
@@ -616,14 +570,6 @@
     .subject-score {
         grid-column: 2;
         grid-row: 1;
-    }
-
-    .timer-controls {
-        flex-direction: column;
-    }
-
-    .timer-button {
-        width: 100%;
     }
 
 }

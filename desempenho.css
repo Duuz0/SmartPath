@@ -161,6 +161,177 @@
     margin-top: 18px
 }
 
+.focus-session {
+    margin-top: 18px;
+    border-color: #dceafa;
+    background:
+        radial-gradient(circle at 95% 8%, rgba(125, 191, 255, .25), transparent 23%),
+        linear-gradient(125deg, #ffffff, #f2f8ff)
+}
+
+.focus-session-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 22px
+}
+
+.focus-description {
+    margin: 8px 0 0;
+    color: #586982;
+    font-size: 14px
+}
+
+.focus-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    color: #3d5d80;
+    font-size: 14px
+}
+
+.focus-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9aa9ba
+}
+
+.focus-status.is-recorded .focus-status-dot {
+    background: #31a66e;
+    box-shadow: 0 0 0 5px rgba(49, 166, 110, .12)
+}
+
+.focus-subjects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px
+}
+
+.focus-subject {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e0eaf4;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .88)
+}
+
+.focus-subject-name {
+    display: block;
+    overflow: hidden;
+    color: #263b59;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.focus-subject-time {
+    display: block;
+    margin-top: 5px;
+    color: #2877d6;
+    font: 800 19px/1.1 Manrope, sans-serif
+}
+
+.focus-empty {
+    grid-column: 1 / -1;
+    padding: 17px;
+    border: 1px dashed #cbdced;
+    border-radius: 13px;
+    color: #697b93;
+    font-size: 14px
+}
+
+.study-history-actions {
+    margin-top: 18px
+}
+
+.history-toggle {
+    padding: 10px 14px;
+    border: 1px solid #cfe1f4;
+    border-radius: 10px;
+    color: #18518f;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.history-toggle:hover {
+    background: #eaf4ff
+}
+
+.study-history-panel {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #dce8f4
+}
+
+.history-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.history-panel-heading h3 {
+    margin: 0;
+    color: #263b59;
+    font: 800 15px/1.2 Manrope, sans-serif
+}
+
+.history-panel-heading span {
+    color: #718197;
+    font-size: 12px
+}
+
+.study-history-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 13px
+}
+
+.history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .76)
+}
+
+.history-subject {
+    display: block;
+    overflow: hidden;
+    color: #314563;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.history-date {
+    display: block;
+    margin-top: 3px;
+    color: #7b8ba1;
+    font-size: 12px
+}
+
+.history-duration {
+    color: #1c5b9f;
+    font-size: 14px;
+    font-weight: 800
+}
+
+.history-empty {
+    margin: 0;
+    color: #718197;
+    font-size: 14px
+}
+
 .panel {
     padding: 24px
 }
@@ -376,6 +547,10 @@
     .insight-panel {
         min-height: 250px
     }
+
+    .focus-subjects {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
 }
 
 @media(max-width:780px) {
@@ -389,6 +564,20 @@
 
     .overview-card {
         min-height: 170px
+    }
+
+    .focus-session-header {
+        align-items: stretch;
+        flex-direction: column
+    }
+
+    .focus-subjects {
+        grid-template-columns: 1fr
+    }
+
+    .history-row {
+        gap: 8px;
+        padding: 11px
     }
 
     .subject-row {

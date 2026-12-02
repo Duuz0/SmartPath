@@ -2173,6 +2173,96 @@
 
         let currentSubject = null;
 
+        /* ==========================================
+           SESSÃO DE FOCO AUTOMÁTICA
+           A matéria é reconhecida pela página/tópico aberto. Não há botão
+           de início: o registro só corre enquanto esta aba está visível.
+        ========================================== */
+
+        const FOCUS_STORAGE_KEY = "smartpath-focus-by-subject";
+        const LAST_FOCUS_SUBJECT_KEY = "smartpath-last-focus-subject";
+        const STUDY_SESSIONS_KEY = "smartpath-study-sessions";
+        let focusedSubjectKey = null;
+        let focusStartedAt = null;
+
+        function getFocusData() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(FOCUS_STORAGE_KEY) || "{}");
+                return stored && typeof stored === "object" ? stored : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveFocusedTime() {
+            if (!focusedSubjectKey || !focusStartedAt) return;
+
+            const elapsedSeconds = Math.floor((Date.now() - focusStartedAt) / 1000);
+            if (elapsedSeconds > 0) {
+                const subject = subjects[focusedSubjectKey];
+                const focusData = getFocusData();
+                const previous = focusData[focusedSubjectKey] || { seconds: 0 };
+
+                focusData[focusedSubjectKey] = {
+                    title: subject.title,
+                    seconds: Number(previous.seconds || 0) + elapsedSeconds,
+                    updatedAt: new Date().toISOString()
+                };
+
+                localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(focusData));
+                localStorage.setItem(LAST_FOCUS_SUBJECT_KEY, focusedSubjectKey);
+
+                try {
+                    const storedSessions = JSON.parse(localStorage.getItem(STUDY_SESSIONS_KEY) || "[]");
+                    const sessions = Array.isArray(storedSessions) ? storedSessions : [];
+
+                    sessions.push({
+                        subject: subject.title,
+                        seconds: elapsedSeconds,
+                        endedAt: Date.now(),
+                        source: "auto-focus"
+                    });
+
+                    localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(sessions));
+                } catch {
+                    // A soma por matéria continua disponível mesmo sem o histórico detalhado.
+                }
+            }
+
+            focusStartedAt = null;
+        }
+
+        function startFocusSession(subjectKey) {
+            if (!subjects[subjectKey]) return;
+
+            if (focusedSubjectKey === subjectKey && focusStartedAt) return;
+
+            saveFocusedTime();
+            focusedSubjectKey = subjectKey;
+
+            if (!document.hidden) {
+                focusStartedAt = Date.now();
+            }
+
+            localStorage.setItem(LAST_FOCUS_SUBJECT_KEY, subjectKey);
+        }
+
+        function findSubjectForTopic(topicTitle) {
+            return Object.keys(subjects).find(subjectKey =>
+                subjects[subjectKey].topics.some(topic => topic.title === topicTitle)
+            );
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                saveFocusedTime();
+            } else if (focusedSubjectKey && !focusStartedAt) {
+                focusStartedAt = Date.now();
+            }
+        });
+
+        window.addEventListener("pagehide", saveFocusedTime);
+
 
         /* ==========================================
            ABRIR MATÉRIA
@@ -2185,6 +2275,7 @@
             if (!subject) return;
 
             currentSubject = subjectKey;
+            startFocusSession(subjectKey);
 
             studiesPage.classList.remove("active");
             topicPage.classList.remove("active");
@@ -2249,6 +2340,12 @@
         ========================================== */
 
         function openTopic(title, description = "") {
+
+            const detectedSubject = currentSubject || findSubjectForTopic(title);
+            if (detectedSubject) {
+                currentSubject = detectedSubject;
+                startFocusSession(detectedSubject);
+            }
 
             subjectPage.classList.remove("active");
             studiesPage.classList.remove("active");

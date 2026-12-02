@@ -81,6 +81,30 @@
           <p id="proficiencyDetail">Aguardando questões respondidas</p>
         </article>
       </section>
+      <section class="panel focus-session" aria-labelledby="focusSessionTitle">
+        <div class="focus-session-header">
+          <div>
+            <p class="page-kicker">HISTÓRICO DE CARREIRA</p>
+            <h2 id="focusSessionTitle">Horas por matéria</h2>
+            <p class="focus-description">Cada matéria aberta em Estudos é identificada automaticamente e entra no seu histórico.</p>
+          </div>
+        </div>
+        <div class="focus-status" id="focusStatus" role="status">
+          <span class="focus-status-dot" aria-hidden="true"></span>
+          <span>Nenhuma matéria estudada ainda.</span>
+        </div>
+        <div class="focus-subjects" id="focusSubjects" aria-live="polite"></div>
+        <div class="study-history-actions">
+          <button id="toggleStudyHistory" class="history-toggle" type="button" aria-expanded="false" aria-controls="studyHistoryPanel">Ver histórico completo</button>
+        </div>
+        <div id="studyHistoryPanel" class="study-history-panel" hidden>
+          <div class="history-panel-heading">
+            <h3>Últimas sessões registradas</h3>
+            <span id="studyHistoryCount"></span>
+          </div>
+          <div id="studyHistoryList" class="study-history-list" aria-live="polite"></div>
+        </div>
+      </section>
       <section class="content-grid">
         <article class="panel subject-panel">
           <div class="panel-heading">
